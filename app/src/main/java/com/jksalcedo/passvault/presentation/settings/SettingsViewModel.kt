@@ -440,6 +440,9 @@ open class SettingsViewModel(
      */
     fun refreshBackups() {
         viewModelScope.launch(Dispatchers.IO) {
+            // Apply retention here too: changing the limit (or installing an update)
+            // should clean up old backups even before the next automatic backup runs.
+            BackupStorage.pruneBackups(getApplication(), prefsRepository)
             _backups.postValue(getBackups())
         }
     }

@@ -852,6 +852,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 return@setOnPreferenceChangeListener false
             }
             prefsRepository.setBackupRetention(count)
+            // Prune immediately so the new limit takes effect without waiting for the
+            // next automatic backup.
+            viewModel.refreshBackups()
             updateBackupRetentionSummary()
             true
         }

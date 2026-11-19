@@ -237,16 +237,6 @@ class BackupWorker(
     }
 
     private fun handleRetention() {
-        val maxBackups = preferenceRepository.getBackupRetention()
-        if (maxBackups <= 0) return // Unlimited (or an invalid value)
-
-        val backups = BackupStorage.listBackups(applicationContext, preferenceRepository)
-        if (backups.size <= maxBackups) return
-
-        backups.drop(maxBackups).forEach { backup ->
-            if (BackupStorage.deleteBackup(applicationContext, backup)) {
-                Log.d(TAG, "Deleted old backup (retention): ${backup.name}")
-            }
-        }
+        BackupStorage.pruneBackups(applicationContext, preferenceRepository)
     }
 }

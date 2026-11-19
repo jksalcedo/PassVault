@@ -400,9 +400,17 @@ class PreferenceRepository(context: Context) {
      * @param format The format string.
      */
     fun setBackupFileNameFormat(format: String) {
+        // Keep the pattern that was used before this change (and the default pattern,
+        // which is what older installs used) so existing backups stay visible to
+        // listing and retention.
+        val previousFormat = getBackupFileNameFormat()
         val history = (prefs.getStringSet(KEY_BACKUP_FILENAME_HISTORY, emptySet()) ?: emptySet())
             .toMutableSet()
-            .apply { add(format) }
+            .apply {
+                add(DEFAULT_BACKUP_FILENAME_FORMAT)
+                if (previousFormat.isNotBlank()) add(previousFormat)
+                add(format)
+            }
         val trimmedHistory = history.take(MAX_FILENAME_HISTORY).toSet()
 
         prefs.edit {
@@ -427,7 +435,10 @@ class PreferenceRepository(context: Context) {
      */
     fun getBackupFileNameFormats(): Set<String> {
         val history = prefs.getStringSet(KEY_BACKUP_FILENAME_HISTORY, emptySet()) ?: emptySet()
-        return history + getBackupFileNameFormat()
+        // Always include the default pattern: older installs changed the format before
+        // the history existed, so their backups were created with this name even though
+        // it may no longer be stored anywhere.
+        return history + getBackupFileNameFormat() + DEFAULT_BACKUP_FILENAME_FORMAT
     }
 
     /**

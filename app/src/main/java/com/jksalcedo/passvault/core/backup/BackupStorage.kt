@@ -91,7 +91,40 @@ object BackupStorage {
             }
         }
 
-        return items.sortedByDescending { it.lastModified }
+        // Some SAF providers report 0 for every file. Fall back to the filename so
+        // retention still removes the oldest-looking backups instead of an arbitrary set.
+        return items.sortedWith(
+            compareByDescending<BackupItem> { it.lastModified }
+                .thenByDescending { it.name }
+        )
+    }
+
+    /**
+     * Deletes backups beyond the configured retention limit.
+     *
+     * The newest entries are kept and older ones are deleted, so this is safe to call
+     * whenever backups may have accumulated (after an automatic backup, when the
+     * retention setting changes, or when the backup list is opened).
+     *
+     * @return The number of backups that were deleted.
+     */
+    fun pruneBackups(context: Context, preferences: PreferenceRepository): Int {
+        val maxBackups = preferences.getBackupRetention()
+        if (maxBackups <= 0) return 0 // Unlimited (or an invalid value)
+
+        val backups = listBackups(context, preferences)
+        if (backups.size <= maxBackups) return 0
+
+        var deletedCount = 0
+        backups.drop(maxBackups).forEach { backup ->
+            if (deleteBackup(context, backup)) {
+                deletedCount++
+                Log.d(TAG, "Deleted old backup (retention): ${backup.name}")
+            } else {
+                Log.w(TAG, "Failed to delete old backup (retention): ${backup.name}")
+            }
+        }
+        return deletedCount
     }
 
     /**

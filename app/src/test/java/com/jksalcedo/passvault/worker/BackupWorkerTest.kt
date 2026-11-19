@@ -101,6 +101,34 @@ class BackupWorkerTest {
     }
 
     @Test
+    fun `retention deletes oldest backups beyond the limit`() = runBlocking {
+        val fakeEntries = listOf(
+            PasswordEntry(1, "Test", "user", "pass", "iv1", "notes1"),
+        )
+        coEvery { mockPasswordRepo.getAllEntries() } returns fakeEntries
+        preferenceRepo.setEncryptBackups(false)
+        preferenceRepo.setPasswordForAutoBackups("")
+        preferenceRepo.setBackupRetention(2)
+
+        val backupsDir = File(tempFolder.root, "backups").apply { mkdirs() }
+        val oldNames = (1..5).map { i ->
+            "passvault_backup_2020-01-0${i}_00-00-00.json".also { name ->
+                File(backupsDir, name).writeText("old")
+            }
+        }
+        oldNames.forEachIndexed { index, name ->
+            File(backupsDir, name).setLastModified(1_000_000L + index * 10_000L)
+        }
+
+        worker = BackupWorker(context, mockk(), mockPasswordRepo, preferenceRepo)
+        val result = worker.doWork()
+
+        assertEquals(ListenableWorker.Result.success(), result)
+        val remaining = backupsDir.listFiles()!!.map { it.name }.sorted()
+        assertEquals("Expected retention to leave 2 files, found $remaining", 2, remaining.size)
+    }
+
+    @Test
     fun `doWork returns Success when no entries exist`() = runBlocking {
         coEvery { mockPasswordRepo.getAllEntries() } returns emptyList()
         preferenceRepo.setEncryptBackups(false)
