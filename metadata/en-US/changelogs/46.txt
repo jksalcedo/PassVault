@@ -1,0 +1,5 @@
+- Unlocking now returns you to the screen you were on, so import/export no longer drops you at the vault list
+- Skip the biometric prompt on devices without biometric support
+- Show email when an entry has no username
+- More reliable backup cleanup and retention
+- Updated dependencies and translations

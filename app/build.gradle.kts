@@ -20,8 +20,8 @@ configure<ApplicationExtension> {
         applicationId = "com.jksalcedo.passvault"
         minSdk = 28
         targetSdk = 37
-        versionCode = 45
-        versionName = "2.2.3"
+        versionCode = 46
+        versionName = "2.2.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
