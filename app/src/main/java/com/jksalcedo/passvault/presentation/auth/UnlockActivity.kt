@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
-import androidx.biometric.BiometricManager
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.jksalcedo.passvault.R
@@ -56,7 +55,12 @@ class UnlockActivity : BaseActivity(), SetPinFragment.OnPinSetListener {
 
             binding.clMain.visibility = View.VISIBLE
             binding.fragmentContainer.visibility = View.GONE
-            if (viewModel.biometricLoginEnabled) {
+            if (
+                BiometricAuthenticator.shouldShowAutomaticPrompt(
+                    biometricLoginEnabled = viewModel.biometricLoginEnabled,
+                    canAuthenticate = BiometricAuthenticator.canAuthenticate(this)
+                )
+            ) {
                 biometricAuthenticator.showBiometricPrompt(
                     activity = this,
                     onSuccess = {
@@ -132,10 +136,10 @@ class UnlockActivity : BaseActivity(), SetPinFragment.OnPinSetListener {
         // Check if there is a pending intent passed from BaseActivity
         val redirectIntent =
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                intent.getParcelableExtra("EXTRA_REDIRECT_INTENT", Intent::class.java)
+                intent.getParcelableExtra(BaseActivity.EXTRA_REDIRECT_INTENT, Intent::class.java)
             } else {
                 @Suppress("DEPRECATION")
-                intent.getParcelableExtra("EXTRA_REDIRECT_INTENT")
+                intent.getParcelableExtra(BaseActivity.EXTRA_REDIRECT_INTENT)
             }
 
         if (redirectIntent != null) {
@@ -155,29 +159,24 @@ class UnlockActivity : BaseActivity(), SetPinFragment.OnPinSetListener {
      * @param hasPin True if a PIN has been set, false otherwise.
      */
     private fun setupBiometricIfAvailable(hasPin: Boolean) {
-        if (!hasPin || !viewModel.biometricLoginEnabled) {
+        if (!hasPin || !viewModel.biometricLoginEnabled ||
+            !BiometricAuthenticator.canAuthenticate(this)
+        ) {
             binding.btnUseBiometric.visibility = View.GONE
             return
         }
-        val biometricManager = BiometricManager.from(this)
-        val authenticators =
-            BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.BIOMETRIC_WEAK
-        val canAuth = biometricManager.canAuthenticate(authenticators)
-        if (canAuth == BiometricManager.BIOMETRIC_SUCCESS) {
-            binding.btnUseBiometric.visibility = View.VISIBLE
-            binding.btnUseBiometric.setOnClickListener {
-                biometricAuthenticator.showBiometricPrompt(
-                    activity = this,
-                    onSuccess = {
-                        navigateToNextScreen()
-                    },
-                    onFailure = { _, errString ->
-                        Toast.makeText(this, errString, Toast.LENGTH_SHORT).show()
-                    }
-                )
-            }
-        } else {
-            binding.btnUseBiometric.visibility = View.GONE
+
+        binding.btnUseBiometric.visibility = View.VISIBLE
+        binding.btnUseBiometric.setOnClickListener {
+            biometricAuthenticator.showBiometricPrompt(
+                activity = this,
+                onSuccess = {
+                    navigateToNextScreen()
+                },
+                onFailure = { _, errString ->
+                    Toast.makeText(this, errString, Toast.LENGTH_SHORT).show()
+                }
+            )
         }
     }
 

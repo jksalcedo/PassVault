@@ -216,6 +216,11 @@ class VaultManagementActivity : BaseActivity(), VaultActionHost {
     }
 
     /**
+     * Reopen this screen after unlocking so an import/export in progress is not lost.
+     */
+    override fun shouldRedirectAfterUnlock(): Boolean = true
+
+    /**
      * Triggers a restart of the app.
      */
     override fun triggerRestart() {

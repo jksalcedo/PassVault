@@ -663,6 +663,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
 
         val biometricLoginPref = findPreference<SwitchPreferenceCompat>("biometric_login_enabled")
+        val biometricAvailable = BiometricAuthenticator.canAuthenticate(requireContext())
+        biometricLoginPref?.isVisible = biometricAvailable
         biometricLoginPref?.isChecked = prefsRepository.getBiometricLoginEnabled()
         biometricLoginPref?.setOnPreferenceChangeListener { _, newValue ->
             prefsRepository.setBiometricLoginEnabled(newValue as Boolean)

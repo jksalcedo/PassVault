@@ -8,6 +8,7 @@ import androidx.work.Configuration
 import androidx.work.ExistingPeriodicWorkPolicy
 import com.jksalcedo.passvault.core.backup.BackupScheduler
 import com.jksalcedo.passvault.core.backup.BackupStorage
+import com.jksalcedo.passvault.core.ui.base.BaseActivity
 import com.jksalcedo.passvault.core.util.PassVaultCrashHandler
 import com.jksalcedo.passvault.core.util.SessionManager
 import com.jksalcedo.passvault.core.worker.BackupWorkerFactory
@@ -99,9 +100,17 @@ class PassVaultApplication : Application(),
                     !activity.isDestroyed
                 ) {
                     SessionManager.isUnlocked = false
-                    // Lock the app by launching UnlockActivity
-                    val intent = Intent(activity, UnlockActivity::class.java)
-                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    // Lock the app by launching UnlockActivity. Reuse the activity's
+                    // intent so screens that must preserve an in-progress operation can
+                    // opt into being reopened after unlock.
+                    val intent = if (activity is BaseActivity) {
+                        activity.buildUnlockIntent()
+                    } else {
+                        Intent(activity, UnlockActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                                    Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        }
+                    }
                     activity.startActivity(intent)
                 }
             }

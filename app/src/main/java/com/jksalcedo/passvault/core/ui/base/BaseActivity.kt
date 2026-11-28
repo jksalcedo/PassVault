@@ -1,5 +1,7 @@
 package com.jksalcedo.passvault.core.ui.base
 
+import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
@@ -14,6 +16,36 @@ import com.jksalcedo.passvault.presentation.auth.UnlockActivity
  * All activities in the app should extend this class.
  */
 abstract class BaseActivity : AppCompatActivity() {
+
+    companion object {
+        const val EXTRA_REDIRECT_INTENT = "EXTRA_REDIRECT_INTENT"
+
+        /**
+         * Builds the intent used to show the unlock screen.
+         *
+         * When [redirect] is true the current screen is added as a redirect target so the
+         * user can continue an in-progress operation (for example importing a backup)
+         * after unlocking.
+         */
+        fun createUnlockIntent(
+            context: Context,
+            targetActivity: Class<out Activity>?,
+            redirect: Boolean
+        ): Intent {
+            val intent = Intent(context, UnlockActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+
+            if (redirect && targetActivity != null) {
+                intent.putExtra(
+                    EXTRA_REDIRECT_INTENT,
+                    Intent(context, targetActivity).apply { flags = 0 }
+                )
+            }
+
+            return intent
+        }
+    }
 
     private val preferenceRepository by lazy {
         (application as PassVaultApplication).container.preferenceRepository
@@ -54,12 +86,29 @@ abstract class BaseActivity : AppCompatActivity() {
         }
     }
 
-    private fun goToUnlockScreen() {
-        val unlockIntent = Intent(this, UnlockActivity::class.java)
-        // Clear the stack
-        unlockIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+    /**
+     * Whether this screen should be reopened after the user unlocks the app.
+     *
+     * Defaults to false so an auto-lock returns to the main vault list. Screens that
+     * must not lose an in-progress operation can opt in.
+     */
+    protected open fun shouldRedirectAfterUnlock(): Boolean = false
 
-        startActivity(unlockIntent)
+    /**
+     * Builds the unlock intent for this screen, including the redirect target when the
+     * screen opted in via [shouldRedirectAfterUnlock].
+     */
+    internal fun buildUnlockIntent(): Intent {
+        val redirect = shouldRedirectAfterUnlock()
+        return createUnlockIntent(
+            context = this,
+            targetActivity = if (redirect) this::class.java else null,
+            redirect = redirect
+        )
+    }
+
+    private fun goToUnlockScreen() {
+        startActivity(buildUnlockIntent())
         finish()
     }
 

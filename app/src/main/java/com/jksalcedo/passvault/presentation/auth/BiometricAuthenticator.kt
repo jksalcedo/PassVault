@@ -21,6 +21,15 @@ class BiometricAuthenticator {
                 BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.BIOMETRIC_WEAK
             return biometricManager.canAuthenticate(authenticators) == BiometricManager.BIOMETRIC_SUCCESS
         }
+
+        /**
+         * Whether the automatic biometric prompt should be shown when the unlock screen
+         * opens. The prompt must never be started on devices without usable biometrics.
+         */
+        fun shouldShowAutomaticPrompt(
+            biometricLoginEnabled: Boolean,
+            canAuthenticate: Boolean
+        ): Boolean = biometricLoginEnabled && canAuthenticate
     }
 
     /**
