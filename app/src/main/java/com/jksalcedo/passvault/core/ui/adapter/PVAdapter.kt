@@ -140,7 +140,7 @@ class PVAdapter(val context: Context) : RecyclerView.Adapter<PVAdapter.VH>() {
             ivTypeIcon.imageTintList = null // Clear XML tint so monogram displays original colors
 
             tvTitle.text = entry.title
-            tvUsername.text = entry.username ?: ""
+            tvUsername.text = entry.username ?: entry.email
             tvUpdatedAt.text = DateFormat.getDateInstance().format(Date(entry.updatedAt))
 
             val category = entry.category ?: "General"
