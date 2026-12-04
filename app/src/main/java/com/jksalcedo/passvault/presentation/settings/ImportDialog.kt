@@ -7,12 +7,14 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.jksalcedo.passvault.core.ui.base.BaseActivity
 import com.jksalcedo.passvault.core.util.Utility
 import com.jksalcedo.passvault.data.enums.ImportType
+import com.jksalcedo.passvault.data.model.ImportResult
 import com.jksalcedo.passvault.databinding.DialogImportBinding
 
 /**
@@ -29,10 +31,11 @@ class ImportDialog : BottomSheetDialogFragment() {
         )
     }
 
-    private lateinit var type: ImportType
+    private var type: ImportType = ImportType.PASSVAULT_JSON
 
     companion object {
         const val TAG = "ImportDialog"
+        private const val KEY_IMPORT_TYPE = "import_type"
     }
 
     private val openFileLauncher =
@@ -76,6 +79,21 @@ class ImportDialog : BottomSheetDialogFragment() {
 
     private fun recordInteraction() {
         (activity as? BaseActivity)?.recordInteraction()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // The file picker result can arrive after the fragment was recreated, so keep the
+        // selected importer in saved state instead of relying on the in-memory field.
+        type = savedInstanceState
+            ?.getString(KEY_IMPORT_TYPE)
+            ?.let { saved -> runCatching { ImportType.valueOf(saved) }.getOrNull() }
+            ?: ImportType.PASSVAULT_JSON
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_IMPORT_TYPE, type.name)
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -166,50 +184,77 @@ class ImportDialog : BottomSheetDialogFragment() {
     private fun observeImportUiState() {
         settingsViewModel.importUiState.observe(this) { state ->
             when (state) {
-                is ImportUiState.Loading -> {
-                    binding.progressImporter.visibility = View.VISIBLE
-                    binding.tvProgress.visibility = View.VISIBLE
-                    binding.tvProgress.text = "Importing ${state.progress} of ${state.total}..."
-
-                    binding.btProceed.isEnabled = false
-                    for (i in 0 until binding.radioGroup.childCount) {
-                        binding.radioGroup.getChildAt(i).isEnabled = false
-                    }
-                }
+                is ImportUiState.Loading -> showLoading(state.progress, state.total)
 
                 is ImportUiState.Success -> {
-                    binding.progressImporter.visibility = View.GONE
-                    binding.tvProgress.visibility = View.GONE
-                    ImportStatusDialog(state.results).show(
-                        parentFragmentManager,
-                        ImportStatusDialog.TAG
-                    )
                     settingsViewModel.resetImportState()
-                    dismiss()
+                    showImportStatus(state.results)
+                    dismissAllowingStateLoss()
                 }
 
                 is ImportUiState.Error -> {
-                    binding.progressImporter.visibility = View.GONE
-                    binding.tvProgress.visibility = View.GONE
-                    binding.btProceed.isEnabled = true
-                    for (i in 0 until binding.radioGroup.childCount) {
-                        binding.radioGroup.getChildAt(i).isEnabled = true
+                    showOptions()
+                    activity?.let {
+                        Utility.showToast(it, "Error: ${state.exception.message}")
                     }
-                    Utility.showToast(requireContext(), "Error: ${state.exception.message}")
                     settingsViewModel.resetImportState()
-                    dismiss()
+                    dismissAllowingStateLoss()
                 }
 
-                is ImportUiState.Idle -> {
-                    binding.progressImporter.visibility = View.GONE
-                    binding.tvProgress.visibility = View.GONE
-                    binding.btProceed.isEnabled = true
-                    for (i in 0 until binding.radioGroup.childCount) {
-                        binding.radioGroup.getChildAt(i).isEnabled = true
-                    }
-                }
+                is ImportUiState.Idle -> showOptions()
             }
         }
+    }
+
+    /**
+     * Swaps the type selection for a focused progress view and prevents the sheet from
+     * being dismissed while entries are being written to the vault.
+     */
+    private fun showLoading(progress: Int, total: Int) {
+        binding.importOptionsContainer.isVisible = false
+        binding.importLoadingContainer.isVisible = true
+        isCancelable = false
+
+        val hasProgress = total > 0
+        binding.progressImporter.isIndeterminate = !hasProgress
+        if (hasProgress) {
+            val safeProgress = progress.coerceIn(0, total)
+            binding.progressImporter.max = total
+            binding.progressImporter.setProgressCompat(safeProgress, true)
+            binding.tvProgress.text = getString(
+                R.string.importing_progress,
+                safeProgress,
+                total
+            )
+            val percent = (safeProgress * 100 / total).coerceIn(0, 100)
+            binding.tvProgressPercent.text = getString(
+                R.string.importing_progress_percent,
+                percent
+            )
+            binding.tvProgressPercent.isVisible = true
+        } else {
+            binding.progressImporter.setProgressCompat(0, false)
+            binding.tvProgress.text = getString(R.string.importing_preparing)
+            binding.tvProgressPercent.isVisible = false
+        }
+    }
+
+    private fun showOptions() {
+        binding.importLoadingContainer.isVisible = false
+        binding.importOptionsContainer.isVisible = true
+        isCancelable = true
+    }
+
+    /**
+     * Shows the import summary only when the fragment manager is still able to accept a
+     * transaction. Import results are posted from a background coroutine and can arrive
+     * while the app is being locked or backgrounded.
+     */
+    private fun showImportStatus(results: List<ImportResult>) {
+        val manager = parentFragmentManager
+        if (manager.isStateSaved || manager.isDestroyed) return
+
+        ImportStatusDialog.newInstance(results).show(manager, ImportStatusDialog.TAG)
     }
 
     override fun onDestroy() {
