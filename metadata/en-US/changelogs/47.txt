@@ -1,0 +1,5 @@
+- Restoring a backup is no longer interrupted by auto-lock while the file picker is open
+- Fixed a crash after biometric authentication when reopening the import dialog
+- Importing a backup now survives rotating the device while the file picker is open
+- PassVault JSON is now selected by default when importing
+- Refreshed the import progress and summary screens with clearer status and failure details

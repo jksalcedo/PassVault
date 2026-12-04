@@ -20,8 +20,8 @@ configure<ApplicationExtension> {
         applicationId = "com.jksalcedo.passvault"
         minSdk = 28
         targetSdk = 37
-        versionCode = 46
-        versionName = "2.2.4"
+        versionCode = 47
+        versionName = "2.2.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -66,6 +66,7 @@ configure<ApplicationExtension> {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
     }
 
     packaging {
