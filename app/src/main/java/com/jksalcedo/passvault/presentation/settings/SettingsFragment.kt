@@ -17,6 +17,7 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.jksalcedo.passvault.R
 import com.jksalcedo.passvault.core.backup.BackupFormat
+import com.jksalcedo.passvault.core.ui.base.BaseActivity
 import com.jksalcedo.passvault.core.util.Utility
 import com.jksalcedo.passvault.core.util.Utility.formatFileSize
 import com.jksalcedo.passvault.data.enums.Action
@@ -43,6 +44,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     private val pickCrashLocationLauncher =
         registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
+            (activity as? BaseActivity)?.recordInteraction()
+
             uri?.let {
                 try {
                     val takeFlags: Int =
@@ -441,12 +444,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
                     // proceed
                     when (action) {
                         Action.EXPORT -> settingsActivity?.createFileForExport()
-                        Action.IMPORT -> ImportDialog().apply {
-                            show(
-                                parentFragmentManager,
-                                ImportDialog.TAG
-                            )
-                        }
+                        Action.IMPORT -> showImportDialog()
 
                         Action.PRINT -> settingsActivity?.printVaultData()
                     }
@@ -458,16 +456,28 @@ class SettingsFragment : PreferenceFragmentCompat() {
             // proceed directly
             when (action) {
                 Action.EXPORT -> settingsActivity?.createFileForExport()
-                Action.IMPORT -> ImportDialog().apply {
-                    show(
-                        parentFragmentManager,
-                        ImportDialog.TAG
-                    )
-                }
+                Action.IMPORT -> showImportDialog()
 
                 Action.PRINT -> settingsActivity?.printVaultData()
             }
         }
+    }
+
+    /**
+     * Shows the import bottom sheet using this fragment's manager.
+     *
+     * The biometric callback can arrive after the fragment was detached or after the state
+     * was saved, so guard the transaction instead of letting the dialog crash.
+     */
+    private fun showImportDialog() {
+        val host = activity
+        if (!isAdded || host == null || host.isFinishing || host.isDestroyed) return
+
+        val manager = parentFragmentManager
+        if (manager.isStateSaved || manager.isDestroyed) return
+        if (manager.findFragmentByTag(ImportDialog.TAG) != null) return
+
+        ImportDialog().show(manager, ImportDialog.TAG)
     }
 
     /**
@@ -717,6 +727,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     private val pickBackupLocationLauncher =
         registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
+            (activity as? BaseActivity)?.recordInteraction()
+
             uri?.let {
                 try {
                     val takeFlags: Int =

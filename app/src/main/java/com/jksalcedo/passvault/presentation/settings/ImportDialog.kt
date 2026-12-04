@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.jksalcedo.passvault.core.ui.base.BaseActivity
 import com.jksalcedo.passvault.core.util.Utility
 import com.jksalcedo.passvault.data.enums.ImportType
 import com.jksalcedo.passvault.databinding.DialogImportBinding
@@ -36,6 +37,11 @@ class ImportDialog : BottomSheetDialogFragment() {
 
     private val openFileLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            // Returning from the picker is a user interaction. Refresh the inactivity timer
+            // before the activity resumes so the app does not immediately auto-lock and drop
+            // the import after a long file search.
+            recordInteraction()
+
             if (result.resultCode == RESULT_OK) {
                 result.data?.data?.let { uri ->
                     when (type) {
@@ -68,6 +74,10 @@ class ImportDialog : BottomSheetDialogFragment() {
         }
     }
 
+    private fun recordInteraction() {
+        (activity as? BaseActivity)?.recordInteraction()
+    }
+
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = DialogImportBinding.inflate(layoutInflater)
         val dialog = BottomSheetDialog(this.requireContext())
@@ -76,17 +86,9 @@ class ImportDialog : BottomSheetDialogFragment() {
             setContentView(binding.root)
             setOnShowListener {
                 binding.tilPassword.visibility = View.GONE
-                prepareImport(ImportType.PASSVAULT_JSON)
-                val rg = binding.radioGroup
-                rg.setOnCheckedChangeListener { _, checkedId ->
-                    when (checkedId) {
-                        binding.mrbBitwardenJson.id -> prepareImport(ImportType.BITWARDEN_JSON)
-                        binding.mrbKeepassCsv.id -> prepareImport(ImportType.KEEPASS_CSV)
-                        binding.mrbKeepassKdbx.id -> prepareImport(ImportType.KEEPASS_KDBX)
-                        binding.mrbPassvaultJson.id -> prepareImport(ImportType.PASSVAULT_JSON)
-                        binding.mrbPassvaultCsv.id -> prepareImport(ImportType.PASSVAULT_CSV)
-                        binding.mrbChromeCsv.id -> prepareImport(ImportType.CHROME_CSV)
-                    }
+                prepareImport(selectedImportType())
+                binding.radioGroup.setOnCheckedChangeListener { _, _ ->
+                    prepareImport(selectedImportType())
                 }
             }
         }
@@ -106,6 +108,20 @@ class ImportDialog : BottomSheetDialogFragment() {
             openFileForImport()
         }
     }
+
+    /**
+     * Reads the type from the radio group instead of assuming a hardcoded default.
+     * This keeps the selected option and the importer used for the file in sync.
+     */
+    private fun selectedImportType(): ImportType =
+        when (binding.radioGroup.checkedRadioButtonId) {
+            binding.mrbBitwardenJson.id -> ImportType.BITWARDEN_JSON
+            binding.mrbKeepassCsv.id -> ImportType.KEEPASS_CSV
+            binding.mrbKeepassKdbx.id -> ImportType.KEEPASS_KDBX
+            binding.mrbPassvaultCsv.id -> ImportType.PASSVAULT_CSV
+            binding.mrbChromeCsv.id -> ImportType.CHROME_CSV
+            else -> ImportType.PASSVAULT_JSON
+        }
 
     /**
      * Opens a file picker for the user to select a file to import.

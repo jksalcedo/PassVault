@@ -27,6 +27,7 @@
             android:id="@+id/mrb_passvault_json"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:checked="true"
             android:text="@string/passvault_json"
             app:useMaterialThemeColors="true" />
 
@@ -41,7 +42,6 @@
             android:id="@+id/mrb_bitwarden_json"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:checked="true"
             android:text="@string/bitwarden_json"
             app:useMaterialThemeColors="true" />
 

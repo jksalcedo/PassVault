@@ -87,6 +87,17 @@ abstract class BaseActivity : AppCompatActivity() {
     }
 
     /**
+     * Records a user interaction with the app.
+     *
+     * Activities and fragments that return from an external screen (for example the system
+     * file picker) should call this so the inactivity timer does not expire while that
+     * external screen was open.
+     */
+    fun recordInteraction() {
+        (application as PassVaultApplication).recordInteraction()
+    }
+
+    /**
      * Whether this screen should be reopened after the user unlocks the app.
      *
      * Defaults to false so an auto-lock returns to the main vault list. Screens that

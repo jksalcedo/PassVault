@@ -117,8 +117,7 @@ class PassVaultApplication : Application(),
 
             override fun onActivityPaused(activity: Activity) {
                 // Record the time when user leaves the app
-                lastInteractionTime = System.currentTimeMillis()
-                preferenceRepository.setLastInteractionTime(lastInteractionTime)
+                recordInteraction()
             }
 
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
@@ -127,6 +126,19 @@ class PassVaultApplication : Application(),
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
             override fun onActivityDestroyed(activity: Activity) {}
         })
+    }
+
+    /**
+     * Refreshes the inactivity timer after a user interaction that happens outside the
+     * normal activity lifecycle, such as returning from the system file picker.
+     *
+     * Without this, a picker that stays open longer than the configured auto-lock timeout
+     * would cause the app to lock the moment the result is returned, discarding in-progress
+     * work such as restoring a backup.
+     */
+    fun recordInteraction() {
+        lastInteractionTime = System.currentTimeMillis()
+        preferenceRepository.setLastInteractionTime(lastInteractionTime)
     }
 
     override val workManagerConfiguration: Configuration

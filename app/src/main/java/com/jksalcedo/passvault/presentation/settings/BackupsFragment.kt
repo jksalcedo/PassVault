@@ -17,6 +17,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.jksalcedo.passvault.R
 import com.jksalcedo.passvault.core.backup.BackupFormat
 import com.jksalcedo.passvault.core.ui.adapter.BackupAdapter
+import com.jksalcedo.passvault.core.ui.base.BaseActivity
 import com.jksalcedo.passvault.core.util.Utility
 import com.jksalcedo.passvault.data.model.BackupItem
 import com.jksalcedo.passvault.databinding.FragmentBackupsBinding
@@ -38,6 +39,8 @@ class BackupsFragment : Fragment() {
 
     private val openFileLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            (activity as? BaseActivity)?.recordInteraction()
+
             if (result.resultCode == RESULT_OK) {
                 result.data?.data?.let { uri ->
                     // The selected item is stored in the ViewModel so it survives

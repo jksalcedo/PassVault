@@ -47,6 +47,8 @@ class VaultManagementActivity : BaseActivity(), VaultActionHost {
     // Launcher for creating (exporting) a file
     private val createFileLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            recordInteraction()
+
             if (result.resultCode == RESULT_OK) {
                 result.data?.data?.let { uri ->
                     settingsViewModel.exportEntries(
