@@ -1,119 +1,159 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:padding="24dp">
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/materialTextView3"
+    <LinearLayout
+        android:id="@+id/import_options_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/choose_import_file_type"
-        android:textAppearance="?attr/textAppearanceTitleMedium"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:orientation="vertical">
 
-    <RadioGroup
-        android:id="@+id/radio_group"
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/materialTextView3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/choose_import_file_type"
+            android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+        <RadioGroup
+            android:id="@+id/radio_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp">
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/mrb_passvault_json"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/passvault_json"
+                app:useMaterialThemeColors="true" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/mrb_passvault_csv"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/passvault_csv"
+                app:useMaterialThemeColors="true" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/mrb_bitwarden_json"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/bitwarden_json"
+                app:useMaterialThemeColors="true" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/mrb_keepass_csv"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/keepass_csv"
+                app:useMaterialThemeColors="true" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/mrb_keepass_kdbx"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/keepass_kdbx"
+                app:useMaterialThemeColors="true" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/mrb_chrome_csv"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/google_chrome_csv"
+                app:useMaterialThemeColors="true" />
+        </RadioGroup>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/til_password"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="@string/password"
+            android:visibility="gone"
+            app:passwordToggleEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_password"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textPassword" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/bt_proceed"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="16dp"
+            android:text="@string/proceed" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/import_loading_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/materialTextView3">
+        android:layout_gravity="center"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingVertical="16dp"
+        android:visibility="gone">
 
-        <com.google.android.material.radiobutton.MaterialRadioButton
-            android:id="@+id/mrb_passvault_json"
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/progress_importer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:indeterminate="true"
+            app:indicatorColor="?attr/colorPrimary"
+            app:indicatorSize="64dp"
+            app:trackColor="?attr/colorSurfaceContainerHigh"
+            app:trackThickness="6dp" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tv_loading_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:checked="true"
-            android:text="@string/passvault_json"
-            app:useMaterialThemeColors="true" />
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:text="@string/importing_title"
+            android:textAppearance="?attr/textAppearanceTitleLarge" />
 
-        <com.google.android.material.radiobutton.MaterialRadioButton
-            android:id="@+id/mrb_passvault_csv"
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tv_progress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/passvault_csv"
-            app:useMaterialThemeColors="true" />
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="@string/importing_preparing"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
-        <com.google.android.material.radiobutton.MaterialRadioButton
-            android:id="@+id/mrb_bitwarden_json"
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tv_progress_percent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="?attr/colorPrimary"
+            android:visibility="gone"
+            tools:text="42%" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tv_loading_hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/bitwarden_json"
-            app:useMaterialThemeColors="true" />
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:text="@string/importing_hint"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
 
-        <com.google.android.material.radiobutton.MaterialRadioButton
-            android:id="@+id/mrb_keepass_csv"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/keepass_csv"
-            app:useMaterialThemeColors="true" />
-
-        <com.google.android.material.radiobutton.MaterialRadioButton
-            android:id="@+id/mrb_keepass_kdbx"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/keepass_kdbx"
-            app:useMaterialThemeColors="true" />
-
-        <com.google.android.material.radiobutton.MaterialRadioButton
-            android:id="@+id/mrb_chrome_csv"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/google_chrome_csv"
-            app:useMaterialThemeColors="true" />
-    </RadioGroup>
-
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/til_password"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="@string/password"
-        android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/radio_group"
-        app:passwordToggleEnabled="true">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/et_password"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textPassword" />
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/bt_proceed"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/proceed"
-        app:layout_constraintEnd_toEndOf="@+id/radio_group"
-        app:layout_constraintTop_toBottomOf="@+id/til_password" />
-
-    <com.google.android.material.progressindicator.CircularProgressIndicator
-        android:id="@+id/progress_importer"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:indeterminate="true"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/tv_progress"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/importing"
-        android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/progress_importer" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>
