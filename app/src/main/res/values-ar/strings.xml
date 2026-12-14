@@ -1,3 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="action_settings">الإعدادات</string>
+    <string name="action_export">تصدير الخزنة</string>
+    <string name="action_print">طباعة كلمات السر</string>
+    <string name="reveal">أظهر</string>
+    <string name="hide">أخف</string>
+    <string name="enter_pin_hint">ادخل رمز الدخول</string>
+    <string name="unlock_button">افتح</string>
+    <string name="biometric_button">استخدم القياسات الحيوية</string>
 </resources>
